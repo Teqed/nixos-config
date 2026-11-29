@@ -37,6 +37,8 @@ let
     DOCKER_HOST = "unix://${runtimeDir}/docker.sock";
   };
 
+  forceFiles = lib.mapAttrs (_: file: file // { force = true; });
+
   albedoPackage =
     let
       albedoPkgs = inputs.albedo.packages.${pkgs.stdenv.hostPlatform.system};
@@ -542,14 +544,16 @@ in
             };
             systemd.user.sessionVariables = agentEnv;
             home.sessionVariables = removeAttrs agentEnv [ "PATH" ];
-            home.file = {
-              ".gitconfig".text = "[safe]\n\tdirectory = *\n";
-            }
-            // lib.concatMapAttrs (name: source: {
-              ".claude/skills/${name}".source = source;
-              ".agents/skills/${name}".source = source;
-            }) agentSkills;
-            xdg.configFile = {
+            home.file = forceFiles (
+              {
+                ".gitconfig".text = "[safe]\n\tdirectory = *\n";
+              }
+              // lib.concatMapAttrs (name: source: {
+                ".claude/skills/${name}".source = source;
+                ".agents/skills/${name}".source = source;
+              }) agentSkills
+            );
+            xdg.configFile = forceFiles {
               "jj/config.toml".text = "[user]\nname = \"teq\"\nemail = \"teqed@shatteredsky.net\"\n";
               "mbx/config.toml".text = "[target]\nviews = false\n";
             };
