@@ -8,7 +8,7 @@ import sys
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 import urllib.error
 
 import report
@@ -567,11 +567,68 @@ class JobFreshnessTests(unittest.TestCase):
         with patch.object(job.time, 'clock_gettime', return_value=200):
             self.assertEqual(job.evaluate(running, dict(TIMER_OK), None, 10000, 9000, 1000, 500, 0)[::2], (0, True))
             retry = dict(running, Result='exit-code')
-            state, text, deferred = job.evaluate(retry, dict(TIMER_OK), None, 10000, 9000, 1000, 500, 0)
+            fresh = {'version': 1, 'success': 9500}
+            state, text, deferred = job.evaluate(retry, dict(TIMER_OK), fresh, 10000, 9000, 1000, 500, 0)
             self.assertEqual((state, deferred), (0, True))
             self.assertIn('Retry running', text)
+            self.assertEqual(job.evaluate(retry, dict(TIMER_OK), None, 10000, 500, 1000, 500, 0)[::2], (0, True))
         with patch.object(job.time, 'clock_gettime', return_value=1000):
-            self.assertEqual(job.evaluate(retry, dict(TIMER_OK), None, 10000, 9000, 1000, 500, 0)[::2], (2, False))
+            self.assertEqual(job.evaluate(retry, dict(TIMER_OK), fresh, 10000, 9000, 1000, 500, 0)[::2], (2, False))
+
+    def test_retry_running_does_not_hide_stale_success(self):
+        retry = dict(SERVICE_OK, ActiveState='activating', Result='exit-code', ExecMainStartTimestampMonotonic='100000000')
+        with patch.object(job.time, 'clock_gettime', return_value=200):
+            state, text, deferred = job.evaluate(retry, dict(TIMER_OK), {'version': 1, 'success': 1}, 300000, 9000,
+                                                 93600, 7200, 0)
+            self.assertEqual((state, deferred), (1, False))
+            self.assertIn('while a retry runs', text)
+            self.assertEqual(job.evaluate(retry, dict(TIMER_OK), None, 300000, 200000, 93600, 7200, 0)[::2], (3, False))
+
+
+class JobRetryTests(unittest.TestCase):
+    FAILED = {'ActiveState': 'failed', 'Result': 'exit-code', 'ExecMainStatus': '1'}
+    TIMER = {'LastTriggerUSec': 'Sun 2026-11-29 04:07:59 EST'}
+
+    def plan(self, service=None, state=None, attempts=2, prevent=(2,)):
+        return job.plan_retry(service or dict(self.FAILED), dict(self.TIMER), state or {}, attempts, list(prevent))
+
+    def test_only_failed_idle_jobs_are_retried(self):
+        self.assertIsNone(self.plan(dict(self.FAILED, ActiveState='activating'))[0])
+        self.assertIsNone(self.plan(dict(SERVICE_OK))[0])
+        self.assertIsNone(self.plan(dict(self.FAILED, ExecMainStatus='2'))[0])
+        self.assertEqual(self.plan(dict(self.FAILED, Result='timeout', ExecMainStatus='2'))[0]['count'], 1)
+
+    def test_retries_are_bounded_per_timer_run(self):
+        first, _ = self.plan()
+        self.assertEqual(first, {'version': 1, 'trigger': self.TIMER['LastTriggerUSec'], 'count': 1})
+        second, _ = self.plan(state=first)
+        self.assertEqual(second['count'], 2)
+        exhausted, text = self.plan(state=second)
+        self.assertIsNone(exhausted)
+        self.assertIn('exhausted', text)
+        self.assertEqual(self.plan(state=dict(second, trigger='earlier run'))[0]['count'], 1)
+        self.assertIsNone(self.plan(attempts=0)[0])
+        self.assertIsNone(self.plan(state=dict(first, count='1'))[0])
+
+    def test_retry_action_persists_state_before_starting(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory) / 'retry.json'
+            outputs = {'.service': 'ActiveState=failed\nResult=exit-code\nExecMainStatus=1\n',
+                       '.timer': 'LastTriggerUSec=Sun 2026-11-29 04:07:59 EST\n'}
+            def show(cmd, text):
+                return outputs['.service' if cmd[2].endswith('.service') else '.timer']
+            argv = ['job', 'retry', '--record', str(Path(directory) / 'success.json'), '--systemctl', '/s',
+                    '--unit', 'u', '--retry-state', str(state), '--attempts', '1']
+            calls = []
+            for _ in range(2):
+                with patch.object(job.subprocess, 'check_output', side_effect=show), \
+                        patch.object(job.subprocess, 'run') as start, \
+                        patch.object(sys, 'argv', argv), contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(job.main(), 0)
+                calls.append(start.call_args_list)
+                self.assertEqual(json.loads(state.read_text())['count'], 1)
+            self.assertEqual(calls[0], [call(['/s', 'start', '--no-block', 'u.service'], check=True)])
+            self.assertEqual(calls[1], [])
 
     def test_check_output_carries_deferred_perfdata(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -62,7 +62,14 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    teq.nixos.health.jobs.cache-pull.maxRuntime = 7200;
+    teq.nixos.health.jobs.cache-pull = {
+      maxRuntime = 7200;
+      appliedExitStatus = [ 4 ];
+      retry = {
+        attempts = 2;
+        preventExitStatus = [ 2 ];
+      };
+    };
     teq.nixos.health.checks."net.ssh.build-server".command = [
       "${pkgs.monitoring-plugins}/bin/check_ssh"
       "-H"

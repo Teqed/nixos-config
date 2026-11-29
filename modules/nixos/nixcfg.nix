@@ -50,7 +50,13 @@ in
       ];
       teq.nixos.health = {
         jobs.nix-gc = lib.mkIf config.nix.gc.automatic { maxSuccessAge = 192 * 3600; };
-        jobs.nixos-upgrade = lib.mkIf config.system.autoUpgrade.enable { };
+        jobs.nixos-upgrade = lib.mkIf config.system.autoUpgrade.enable {
+          appliedExitStatus = [ 4 ];
+          retry = {
+            attempts = 2;
+            preventExitStatus = [ 2 ];
+          };
+        };
         checks."github.token".command = [
           "${pkgs.python3}/bin/python3"
           "${../../pkgs/health/check-github.py}"
@@ -150,11 +156,7 @@ in
 
       systemd.services.nixos-upgrade = lib.mkIf config.system.autoUpgrade.enable {
         onFailure = lib.optional config.teq.nixos.notify.failureTemplate.enable "notify-fail@%n.service";
-        startLimitIntervalSec = 3600;
-        startLimitBurst = 6;
         serviceConfig = {
-          Restart = "on-failure";
-          RestartSec = "60";
           CPUSchedulingPolicy = "idle";
           IOSchedulingClass = "idle";
         };

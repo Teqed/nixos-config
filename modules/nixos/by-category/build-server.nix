@@ -69,7 +69,10 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    teq.nixos.health.jobs.flake-update.maxRuntime = 21600;
+    teq.nixos.health.jobs.flake-update = {
+      maxRuntime = 21600;
+      retry.attempts = 1;
+    };
     teq.nixos.health.checks =
       (lib.genAttrs [ "repo.dirty" "repo.sync" "repo.inputs" ] (name: {
         report = name == "repo.inputs";
