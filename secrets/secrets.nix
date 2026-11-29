@@ -14,6 +14,7 @@ let
 in
 {
   "wg0.age".publicKeys = allUsers ++ [ systems.thoughtful ];
+  "pia-credentials.age".publicKeys = allUsers ++ [ systems.thoughtful ];
   "gh.age".publicKeys = allUsers ++ allSystems;
   "washing-machien.age".publicKeys = allUsers ++ [ systems.thoughtful ];
   "gh-agent.age".publicKeys = allUsers ++ allSystems;
