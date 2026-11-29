@@ -121,18 +121,15 @@
       manageUnits = [ "foundry-relay.service" ];
     };
     notify.server.enable = true;
+    pia.enable = true;
   };
 
-  age.secrets."wg0" = {
-    file = ../secrets/wg0.age;
-  };
   age.secrets."washing-machien" = {
     file = ../secrets/washing-machien.age;
   };
 
   vpnNamespaces.wg = {
     enable = true;
-    wireguardConfigFile = config.age.secrets."wg0".path;
     allowedIngress = [
       "10.0.0.0/24"
       "100.64.0.0/10"
