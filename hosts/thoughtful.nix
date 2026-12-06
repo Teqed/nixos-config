@@ -56,11 +56,11 @@
         "jupiter"
         "jupiter.shatteredsky.net"
       ];
-      publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIm15NnzrBTMXTexLwFKEAHR4sAIHTawNaepnMemnkC7";
+      publicKey = lib.fileContents ../keys/hosts/jupiter-ed25519.pub;
     };
     dreamer = {
       hostNames = [ "dreamer" ];
-      publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOjYcgZ7c2YuuquGNsYB/Tx2Sih5yqdMKIooODeXe5gf";
+      publicKey = lib.fileContents ../keys/hosts/dreamer-ed25519.pub;
     };
   };
   users = {
@@ -105,7 +105,7 @@
     };
     buildServer = {
       enable = true;
-      pullKeys.bubblegum = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL3IZpWJ13UifP6520LBn8+DA28XPBycCaupUxMP54m/ root@bubblegum";
+      pullKeys.bubblegum = lib.fileContents ../keys/hosts/bubblegum-ed25519.pub;
     };
     foundryRelay = {
       enable = true;
@@ -269,9 +269,7 @@
     write = true;
     trusted = true;
     protocol = "ssh-ng";
-    keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGAYqdmzF4LVSfB/tp3e71RHOkl6daKPoHnVRTwDiIru jupiter-builder"
-    ];
+    keys = [ (lib.fileContents ../keys/builders/jupiter-ed25519.pub) ];
   };
   nix.settings.trusted-users = lib.mkForce [ "nix-ssh" ];
   services.openssh.settings.AllowUsers = [ "nix-ssh" ];

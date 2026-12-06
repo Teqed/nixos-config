@@ -360,9 +360,7 @@ in
     };
     authorizedKeys = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHn+uE4orHeGUUI+n3EackJ82rcimIEcOVR6RejK6ulf agent@thoughtful"
-      ];
+      default = map lib.fileContents (lib.filesystem.listFilesRecursive ../../../keys/agent);
       description = "Public keys that may log in as `agent` on every host.";
     };
     manageUnits = lib.mkOption {

@@ -8,6 +8,7 @@ let
   userinfo.users = [ "teq" ];
   userinfo.service_users = [ "media" ];
   inherit (lib) mkDefault mkForce;
+  teqAuthorizedKeys = map lib.fileContents (lib.filesystem.listFilesRecursive ../../keys/teq);
 in
 {
   options = {
@@ -38,7 +39,7 @@ in
       [
         {
           root.openssh.authorizedKeys.keys = mkForce [
-            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICRc7d7TBl5Y43KsLQZgP9ewJSmyAbC2xXDnASIa1T5B teq@thoughtful"
+            (lib.fileContents ../../keys/teq/thoughtful-ed25519.pub)
           ];
           teq = {
             isNormalUser = mkForce true;
@@ -52,9 +53,7 @@ in
               "input"
               "dialout"
             ];
-            openssh.authorizedKeys.keys = [
-              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICRc7d7TBl5Y43KsLQZgP9ewJSmyAbC2xXDnASIa1T5B teq@thoughtful"
-            ];
+            openssh.authorizedKeys.keys = teqAuthorizedKeys;
           };
         }
       ]

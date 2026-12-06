@@ -20,7 +20,7 @@ in
 
     buildServerHostKey = lib.mkOption {
       type = lib.types.str;
-      default = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA9vESx3ERRcW5yFFJBd+EEmyGluZGFLGBdq1Z4lyLt/";
+      default = lib.fileContents ../../../keys/hosts/thoughtful-ed25519.pub;
       description = "Host public key of the build server, pinned system-wide since root has no user known_hosts.";
     };
 

@@ -11,8 +11,8 @@ let
 
   foundryUid = 999;
   glauxUid = 1501;
-  noctuaeKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL4HVyHlQlGl+BxE/8+SvsTkRxne4BZLaF0WW2Y47WBZ noctuae";
-  glauxKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK4IuT4eiW64TrVX71q07fV6yuAEIfw868KiikrLOw3E glaux-exe@joshpc";
+  noctuaeKey = lib.fileContents ../keys/noctuae/noctuae-ed25519.pub;
+  glauxKey = lib.fileContents ../keys/glaux/joshpc-ed25519.pub;
   agentFoundries = [
     "jeimuzu"
     "noctuae"
@@ -67,7 +67,6 @@ in
         protocol = "ssh-ng";
         sshUser = "nix-ssh";
         sshKey = config.age.secrets.jupiter-builder.path;
-        publicHostKey = "c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUE5dkVTeDNFUlJjVzV5RkZKQmQrRUVteUdsdVpHRkxHQmRxMVo0bHlMdC8=";
         maxJobs = 4;
         speedFactor = 4;
         supportedFeatures = [
@@ -77,6 +76,10 @@ in
         ];
       }
     ];
+  };
+  programs.ssh.knownHosts.thoughtful = {
+    hostNames = [ "100.64.0.3" ];
+    publicKey = lib.fileContents ../keys/hosts/thoughtful-ed25519.pub;
   };
   age.secrets.ratlogin-headscale = {
     file = ../secrets/ratlogin-headscale.age;

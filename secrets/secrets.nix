@@ -1,12 +1,13 @@
 let
+  key = file: builtins.head (builtins.split "\n" (builtins.readFile file));
   systems = {
-    thoughtful = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA9vESx3ERRcW5yFFJBd+EEmyGluZGFLGBdq1Z4lyLt/";
-    bubblegum = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL3IZpWJ13UifP6520LBn8+DA28XPBycCaupUxMP54m/";
-    jupiter = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIm15NnzrBTMXTexLwFKEAHR4sAIHTawNaepnMemnkC7";
+    thoughtful = key ../keys/hosts/thoughtful-ed25519.pub;
+    bubblegum = key ../keys/hosts/bubblegum-ed25519.pub;
+    jupiter = key ../keys/hosts/jupiter-ed25519.pub;
   };
 
   users = {
-    teq = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICRc7d7TBl5Y43KsLQZgP9ewJSmyAbC2xXDnASIa1T5B";
+    teq = key ../keys/teq/thoughtful-ed25519.pub;
   };
 
   allUsers = builtins.attrValues users;
