@@ -886,19 +886,6 @@
         "url": "https://flakehub.com/f/NixOS/nixpkgs/0"
       }
     },
-    "nixpkgs_6": {
-      "locked": {
-        "lastModified": 1794495034,
-        "narHash": "sha256-QG/HY0t5t3sfT2ozW/Ikis5Klqf0X4nfTuLvFaBpNno=",
-        "rev": "2074cc672349f14240fb7ea90d509e0b643e9dd4",
-        "type": "tarball",
-        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-26.11pre1118975.2074cc672349/nixexprs.tar.xz?lastModified=1794495034&rev=2074cc672349f14240fb7ea90d509e0b643e9dd4"
-      },
-      "original": {
-        "type": "tarball",
-        "url": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz"
-      }
-    },
     "plasma-manager": {
       "inputs": {
         "home-manager": [
@@ -1066,7 +1053,6 @@
         "ratlogin": "ratlogin",
         "tangled-core": "tangled-core",
         "tg": "tg_2",
-        "tranquil": "tranquil_2",
         "vpn-confinement": "vpn-confinement",
         "washing-machien": "washing-machien"
       }
@@ -1288,24 +1274,6 @@
       },
       "original": {
         "rev": "09ba5e4521ee2649f113da281ad150c08e48f9dd",
-        "type": "git",
-        "url": "https://tangled.org/tranquil.farm/tranquil-pds"
-      }
-    },
-    "tranquil_2": {
-      "inputs": {
-        "nixpkgs": "nixpkgs_6"
-      },
-      "locked": {
-        "lastModified": 1796907914,
-        "narHash": "sha256-cvENJaaymZ8ncC6Dz8UIXbnME2fqAMuIWWkjVSBVUeA=",
-        "ref": "refs/heads/main",
-        "rev": "35e77509892657e72f14c60629a5e8d8bcf69d92",
-        "revCount": 779,
-        "type": "git",
-        "url": "https://tangled.org/tranquil.farm/tranquil-pds"
-      },
-      "original": {
         "type": "git",
         "url": "https://tangled.org/tranquil.farm/tranquil-pds"
       }

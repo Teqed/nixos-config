@@ -78,3 +78,28 @@ deploy target:
 
 health *args:
     flake-health {{args}}
+
+dns action="preview":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    case "{{action}}" in
+      check | preview | push) ;;
+      *) echo "dns: action must be check, preview or push" >&2; exit 1 ;;
+    esac
+    nix build .#dns --out-link result-dns
+    if [[ "{{action}}" == check ]]; then
+      exec dnscontrol check --config result-dns/dnsconfig.js
+    fi
+    work="$(mktemp -d)"
+    trap 'rm -rf "$work"' EXIT
+    cp result-dns/dnsconfig.js result-dns/records.json "$work"
+    decrypt() { (cd secrets && agenix -d "$1" -i ~/.ssh/age-pq.key); }
+    decrypt dns-addresses.age >"$work/secrets.json"
+    CLOUDFLARE_API_TOKEN="$(decrypt dnscontrol.age)"
+    export CLOUDFLARE_API_TOKEN
+    args=(--config "$work/dnsconfig.js" --creds dns/creds.json)
+    dnscontrol preview "${args[@]}"
+    if [[ "{{action}}" == push ]]; then
+      read -rp "push these changes? [y/N] " answer
+      [[ "$answer" == y ]] && dnscontrol push "${args[@]}"
+    fi

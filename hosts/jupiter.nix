@@ -8,6 +8,35 @@
 }:
 let
   currentStateVersion = "24.05";
+  addr = config.teq.nixos.addresses;
+  apiDid = {
+    "@context" = [
+      "https://www.w3.org/ns/did/v1"
+      "https://w3id.org/security/multikey/v1"
+    ];
+    id = "did:web:api.shatteredsky.net";
+    verificationMethod = [
+      {
+        id = "did:web:api.shatteredsky.net#atproto";
+        type = "Multikey";
+        controller = "did:web:api.shatteredsky.net";
+        publicKeyMultibase = "zDnaeeMziTrSvsWCZGef81WopE3fA7jqAgs3DCzA3NDj2utg9";
+      }
+    ];
+    service = [
+      {
+        id = "#bsky_notif";
+        type = "BskyNotificationService";
+        serviceEndpoint = "https://api.shatteredsky.net";
+      }
+      {
+        id = "#bsky_appview";
+        type = "BskyAppView";
+        serviceEndpoint = "https://api.shatteredsky.net";
+      }
+    ];
+  };
+  downloadUsers = [ "did:plc:ziw4csqx45stumkyfubudmpl" ];
 
   foundryUid = 999;
   glauxUid = 1501;
@@ -62,7 +91,7 @@ in
     settings.builders-use-substitutes = true;
     buildMachines = [
       {
-        hostName = "100.64.0.3";
+        hostName = "thoughtful";
         systems = [ "x86_64-linux" ];
         protocol = "ssh-ng";
         sshUser = "nix-ssh";
@@ -78,8 +107,39 @@ in
     ];
   };
   programs.ssh.knownHosts.thoughtful = {
-    hostNames = [ "100.64.0.3" ];
+    hostNames = [ "thoughtful" ];
     publicKey = lib.fileContents ../keys/hosts/thoughtful-ed25519.pub;
+  };
+  age.secrets.caddy-env.file = ../secrets/caddy-env.age;
+  teq.nixos.dns = {
+    siteAddress = addr.jupiter;
+    names =
+      lib.genAttrs
+        [
+          "files.shatteredsky.net"
+          "about.shatteredsky.net"
+          "openpgpkey.shatteredsky.net"
+          "ntfy.shatteredsky.net"
+          "spindle.shatteredsky.net"
+          "plc-live.shatteredsky.net"
+          "test-labeler-43512.shatteredsky.net"
+          "joined-labeler.shatteredsky.net"
+          "xn--oh8hv2c.shatteredsky.net"
+          "xn--oh8h.shatteredsky.net"
+          "xn--8r9a.shatteredsky.net"
+          "xn--1ug3905pz5b.shatteredsky.net"
+        ]
+        (_: {
+          proxied = true;
+        })
+      // {
+        "ech.shatteredsky.net".address = addr.jupiter;
+      };
+  };
+  teq.nixos.ingress = {
+    enable = true;
+    environmentFile = config.age.secrets.caddy-env.path;
+    echPublicName = "ech.shatteredsky.net";
   };
   age.secrets.ratlogin-headscale = {
     file = ../secrets/ratlogin-headscale.age;
@@ -89,7 +149,52 @@ in
   teq.nixos.headscale = {
     enable = true;
     domain = "hs.shatteredsky.net";
-    users = [ "teq" ];
+    policy = {
+      groups."group:admin" = [ "https://ratlogin.shatteredsky.net/did:plc:ziw4csqx45stumkyfubudmpl@" ];
+      tagOwners = lib.genAttrs [ "tag:server" "tag:ingress" "tag:exit" ] (_: [ "group:admin" ]);
+      autoApprovers.exitNode = [
+        "tag:exit"
+        "group:admin"
+      ];
+      grants = [
+        {
+          src = [ "group:admin" ];
+          dst = [
+            "*"
+            "autogroup:internet"
+          ];
+          ip = [ "*" ];
+        }
+        {
+          src = [ "autogroup:tagged" ];
+          dst = [
+            "autogroup:tagged"
+            "group:admin"
+          ];
+          ip = [ "*" ];
+        }
+      ];
+      tests = [
+        {
+          src = "group:admin";
+          accept = [
+            "tag:server:22"
+            "group:admin:22"
+          ];
+        }
+        {
+          src = "tag:ingress";
+          accept = [
+            "tag:server:443"
+            "group:admin:5000"
+          ];
+        }
+        {
+          src = "tag:server";
+          accept = [ "group:admin:22" ];
+        }
+      ];
+    };
     oidc = {
       issuer = "https://ratlogin.shatteredsky.net";
       clientSecretPath = config.age.secrets.ratlogin-headscale.path;
@@ -110,46 +215,220 @@ in
           secretFile = config.age.secrets.ratlogin-headscale.path;
           redirectUris = [ "https://hs.shatteredsky.net/oidc/callback" ];
         }
+        {
+          id = "downloads";
+          redirectUris = [ "https://downloads.shatteredsky.net/oauth2/callback" ];
+          allow = downloadUsers;
+        }
       ];
     };
-    caddy = {
+    oauth2-proxy = {
       enable = true;
-      virtualHosts."ratlogin.shatteredsky.net".extraConfig = ''
-        reverse_proxy 127.0.0.1:9411
-      '';
-      virtualHosts."srd.shatteredsky.net".extraConfig = ''
-        tls internal
-        reverse_proxy 127.0.0.1:3100
-      '';
-      virtualHosts."jupiter.shatteredsky.net".extraConfig = ''
-        respond "jupiter"
-      '';
-      virtualHosts."foundry-jei.shatteredsky.net".extraConfig = ''
-        reverse_proxy 127.0.0.1:30002
-      '';
-      virtualHosts."foundry-noct.shatteredsky.net".extraConfig = ''
-        reverse_proxy 127.0.0.1:30001
-      '';
-      virtualHosts."foundry.shatteredsky.net".extraConfig = ''
-        handle_path /jei* {
-          redir https://foundry-jei.shatteredsky.net{uri} permanent
+      provider = "oidc";
+      approvalPrompt = "auto";
+      oidcIssuerUrl = "https://ratlogin.shatteredsky.net";
+      clientID = "downloads";
+      clientSecretFile = "/etc/ratlogin/clients/downloads";
+      cookie.secretFile = "/var/lib/oauth2-proxy-cookie/secret";
+      redirectURL = "https://downloads.shatteredsky.net/oauth2/callback";
+      scope = "openid profile groups";
+      email.domains = [ "*" ];
+      upstream = [ "static://202" ];
+      reverseProxy = true;
+      trustedProxyIP = [ "127.0.0.1" ];
+      setXauthrequest = true;
+      extraConfig = {
+        code-challenge-method = "S256";
+        oidc-email-claim = "sub";
+        insecure-oidc-allow-unverified-email = true;
+        oidc-groups-claim = "groups";
+        allowed-group = downloadUsers;
+        skip-provider-button = true;
+        provider-display-name = "Shattered Sky";
+      };
+    };
+    caddy = {
+      extraConfig = ''
+        (dreamer_tls) {
+          reverse_proxy https://dreamer {
+            transport http {
+              tls_server_name {args[0]}
+            }
+          }
         }
-        handle_path /noct* {
-          redir https://foundry-noct.shatteredsky.net{uri} permanent
+        (media_headers) {
+          encode gzip
+          header {
+            Strict-Transport-Security "max-age=31536000"
+            X-Content-Type-Options nosniff
+            X-Frame-Options DENY
+            Referrer-Policy no-referrer-when-downgrade
+          }
         }
-        handle /spheres* {
+      '';
+      virtualHosts = {
+        "ratlogin.shatteredsky.net".extraConfig = ''
+          reverse_proxy 127.0.0.1:9411
+        '';
+        "srd.shatteredsky.net".extraConfig = ''
+          reverse_proxy 127.0.0.1:3100
+        '';
+        "jupiter.shatteredsky.net".extraConfig = ''
+          respond "jupiter"
+        '';
+        "foundry.shatteredsky.net".extraConfig = ''
+          handle_path /jei* {
+            redir https://foundry-jei.shatteredsky.net{uri} permanent
+          }
+          handle_path /noct* {
+            redir https://foundry-noct.shatteredsky.net{uri} permanent
+          }
+          handle_path /spheres* {
+            redir https://foundry-spheres.shatteredsky.net{uri} permanent
+          }
+          handle /krune* {
+            import cache_media
+            reverse_proxy dreamer:30004
+          }
+          handle /bloodlords* {
+            import cache_media
+            reverse_proxy dreamer:30003
+          }
+        '';
+        "foundry-spheres.shatteredsky.net".extraConfig = ''
+          import cache_media
           reverse_proxy 127.0.0.1:30000
-        }
-        handle /krune* {
-          reverse_proxy 100.64.0.5:30004
-        }
-        handle /bloodlords* {
-          reverse_proxy 100.64.0.5:30003
-        }
-      '';
-      virtualHosts."fvtt-relay.shatteredsky.net".extraConfig = ''
-        reverse_proxy 100.64.0.3:3010
-      '';
+        '';
+        "foundry-noct.shatteredsky.net".extraConfig = ''
+          import cache_media
+          reverse_proxy 127.0.0.1:30001
+        '';
+        "foundry-jei.shatteredsky.net".extraConfig = ''
+          import cache_media
+          reverse_proxy 127.0.0.1:30002
+        '';
+        "fvtt-relay.shatteredsky.net".extraConfig = ''
+          reverse_proxy thoughtful:3010
+        '';
+        "plex.shatteredsky.net".extraConfig = ''
+          import media_headers
+          reverse_proxy https://dreamer:32400 {
+            transport http {
+              tls_insecure_skip_verify
+            }
+          }
+        '';
+        "jellyfin.shatteredsky.net".extraConfig = ''
+          import media_headers
+          reverse_proxy dreamer:8096
+        '';
+        "cloud.shatteredsky.net".extraConfig = ''
+          import dreamer_tls cloud.shatteredsky.net
+        '';
+        "files.shatteredsky.net".extraConfig = ''
+          import rate_limit_strict
+          basic_auth argon2id {
+            {$FILES_USER} {$FILES_PASSWORD_HASH}
+          }
+          import dreamer_tls files.shatteredsky.net
+        '';
+        "downloads.shatteredsky.net".extraConfig = ''
+          handle /oauth2/* {
+            reverse_proxy 127.0.0.1:4180
+          }
+          handle {
+            forward_auth 127.0.0.1:4180 {
+              uri /oauth2/auth
+              copy_headers X-Auth-Request-User
+              @signin status 401
+              handle_response @signin {
+                rewrite * /oauth2/start
+                reverse_proxy 127.0.0.1:4180 {
+                  header_up X-Forwarded-Uri {http.request.orig_uri}
+                }
+              }
+            }
+            reverse_proxy https://dreamer {
+              header_up Host files.shatteredsky.net
+              transport http {
+                tls_server_name files.shatteredsky.net
+              }
+            }
+          }
+        '';
+        "about.shatteredsky.net".extraConfig = ''
+          import dreamer_tls about.shatteredsky.net
+        '';
+        "openpgpkey.shatteredsky.net".extraConfig = ''
+          import dreamer_tls openpgpkey.shatteredsky.net
+        '';
+        "quilling.dev" = {
+          serverAliases = [
+            "timothy.quilling.dev"
+            "timothy.e.quilling.dev"
+            "tim.quilling.dev"
+            "teq.quilling.dev"
+          ];
+          extraConfig = ''
+            import dreamer_tls quilling.dev
+          '';
+        };
+        "test-labeler-43512.shatteredsky.net" = {
+          serverAliases = [ "joined-labeler.shatteredsky.net" ];
+          extraConfig = ''
+            reverse_proxy https://dreamer {
+              header_up True-Client-IP {client_ip}
+              transport http {
+                tls_server_name test-labeler-43512.shatteredsky.net
+              }
+            }
+          '';
+        };
+        "api.shatteredsky.net".extraConfig = ''
+          header Access-Control-Expose-Headers "Link,atproto-accept-labelers,atproto-proxy,authorization"
+          @preflight method OPTIONS
+          handle @preflight {
+            header {
+              Access-Control-Allow-Headers "Content-Type,atproto-accept-labelers,atproto-proxy,authorization"
+              Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE"
+              Access-Control-Max-Age 3600
+            }
+            respond 204
+          }
+          handle /.well-known/atproto-did {
+            respond "did:web:api.shatteredsky.net"
+          }
+          handle /.well-known/did.json {
+            header Content-Type application/json
+            respond `${builtins.toJSON apiDid}`
+          }
+          handle {
+            reverse_proxy thoughtful:6000
+          }
+        '';
+        "thoughtful.binarycache.shatteredsky.net".extraConfig = ''
+          reverse_proxy thoughtful:5000
+        '';
+        "ntfy.shatteredsky.net".extraConfig = ''
+          reverse_proxy thoughtful:2586
+        '';
+        "spindle.shatteredsky.net".extraConfig = ''
+          reverse_proxy thoughtful:6555
+        '';
+        "plc-live.shatteredsky.net".extraConfig = ''
+          reverse_proxy thoughtful:5115
+        '';
+        "xn--oh8hv2c.shatteredsky.net" = {
+          serverAliases = [
+            "xn--oh8h.shatteredsky.net"
+            "xn--8r9a.shatteredsky.net"
+            "xn--1ug3905pz5b.shatteredsky.net"
+          ];
+          extraConfig = ''
+            respond "😶‍🌫"
+          '';
+        };
+      };
     };
     postgresql = {
       enable = true;
@@ -207,6 +486,25 @@ in
     };
   };
 
+  systemd.services.oauth2-proxy-cookie-secret = {
+    before = [ "oauth2-proxy.service" ];
+    requiredBy = [ "oauth2-proxy.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      StateDirectory = "oauth2-proxy-cookie";
+      StateDirectoryMode = "0700";
+      UMask = "0077";
+    };
+    script = ''
+      [ -s "$STATE_DIRECTORY/secret" ] || ${lib.getExe pkgs.openssl} rand -hex 16 > "$STATE_DIRECTORY/secret"
+    '';
+  };
+  systemd.services.oauth2-proxy = {
+    after = [ "ratlogin.service" ];
+    wants = [ "ratlogin.service" ];
+  };
+
   containers = {
     foundryvtt-spheres = {
       autoStart = true;
@@ -216,8 +514,7 @@ in
         imports = [ inputs.foundryvtt.nixosModules.foundryvtt ];
         services.foundryvtt = {
           enable = true;
-          hostName = "foundry.shatteredsky.net";
-          routePrefix = "spheres";
+          hostName = "foundry-spheres.shatteredsky.net";
           minifyStaticFiles = true;
 
           proxyPort = 443;

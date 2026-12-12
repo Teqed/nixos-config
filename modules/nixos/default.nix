@@ -20,6 +20,9 @@ let
     agent = import ./by-category/agent.nix;
     tailscale = import ./by-category/tailscale.nix;
     headscale = import ./by-category/headscale.nix;
+    ingress = import ./by-category/ingress.nix;
+    dns = import ./by-category/dns.nix;
+    age = import ./by-category/age.nix;
     tranquil = import ./by-category/tranquil.nix;
     atlogin = import ./by-category/atlogin.nix;
     foundry_relay = import ./by-category/foundry-relay.nix;

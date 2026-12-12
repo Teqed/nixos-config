@@ -1,7 +1,6 @@
 {
   lib,
   config,
-  options,
   impermanence,
   ...
 }:
@@ -85,9 +84,6 @@ in
     btrfs = lib.mkEnableOption "Use BTRFS for root, home, and persist filesystems. Otherwise, use ext4.";
   };
   config = lib.mkMerge [
-    (lib.optionalAttrs (options ? age) {
-      age.identityPaths = lib.mkIf cfg.impermanence.enable [ "/persist/etc/ssh/ssh_host_ed25519_key" ];
-    })
     (lib.mkIf cfg.impermanence.enable {
       fileSystems = {
         "/" = {

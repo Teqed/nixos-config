@@ -10,6 +10,11 @@ let
     teq = key ../keys/teq/thoughtful-ed25519.pub;
   };
 
+  pq = {
+    teq = key ../keys/teq/thoughtful-age-pq.pub;
+    jupiter = key ../keys/hosts/jupiter-age-pq.pub;
+  };
+
   allUsers = builtins.attrValues users;
   allSystems = builtins.attrValues systems;
 in
@@ -25,6 +30,12 @@ in
   "tailscale-jupiter.age".publicKeys = allUsers ++ [ systems.jupiter ];
   "cloudflare-ro.age".publicKeys = allUsers;
   "cloudflare-dns.age".publicKeys = allUsers ++ [ systems.jupiter ];
+  "caddy-env.age".publicKeys = [
+    pq.teq
+    pq.jupiter
+  ];
+  "dnscontrol.age".publicKeys = [ pq.teq ];
+  "dns-addresses.age".publicKeys = [ pq.teq ];
   "tranquil-env.age".publicKeys = allUsers ++ [ systems.jupiter ];
   "ratlogin-headscale.age".publicKeys = allUsers ++ [ systems.jupiter ];
   "jupiter-builder.age".publicKeys = allUsers ++ [ systems.jupiter ];

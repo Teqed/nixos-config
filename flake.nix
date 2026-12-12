@@ -46,7 +46,6 @@ The starlight on the Western Seas.
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    tranquil.url = "git+https://tangled.org/tranquil.farm/tranquil-pds";
     atlogin = {
       url = "github:apenwarr/atlogin/0caf00a12459fc29d5aee8239537fa625827734a";
       flake = false;
@@ -144,7 +143,16 @@ The starlight on the Western Seas.
         }
       );
 
-      packages = forAllSystems (system: import ./pkgs pkgsFor.${system});
+      packages = forAllSystems (
+        system:
+        import ./pkgs pkgsFor.${system}
+        // {
+          dns = import ./dns {
+            pkgs = pkgsFor.${system};
+            inherit (self) nixosConfigurations;
+          };
+        }
+      );
 
       formatter = forAllSystems (
         system:
@@ -287,6 +295,7 @@ The starlight on the Western Seas.
             bash-language-server
             just
             nix-output-monitor
+            dnscontrol
             inputs.agenix.packages.${system}.default
           ];
         };

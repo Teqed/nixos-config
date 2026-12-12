@@ -1,5 +1,6 @@
 # nix build .#nixosConfigurations.exampleIso.config.system.build.isoImage
 result
 result-builds/
+result-dns
 secrets/originals/
 .direnv/
