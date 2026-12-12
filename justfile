@@ -83,8 +83,8 @@ dns action="preview":
     #!/usr/bin/env bash
     set -euo pipefail
     case "{{action}}" in
-      check | preview | push) ;;
-      *) echo "dns: action must be check, preview or push" >&2; exit 1 ;;
+      check | preview | push | capture) ;;
+      *) echo "dns: action must be check, preview, push or capture" >&2; exit 1 ;;
     esac
     nix build .#dns --out-link result-dns
     if [[ "{{action}}" == check ]]; then
@@ -97,6 +97,9 @@ dns action="preview":
     decrypt dns-addresses.age >"$work/secrets.json"
     CLOUDFLARE_API_TOKEN="$(decrypt dnscontrol.age)"
     export CLOUDFLARE_API_TOKEN
+    if [[ "{{action}}" == capture ]]; then
+      exec dnscontrol get-zones --creds dns/creds.json --format=js cloudflare all
+    fi
     args=(--config "$work/dnsconfig.js" --creds dns/creds.json)
     dnscontrol preview "${args[@]}"
     if [[ "{{action}}" == push ]]; then

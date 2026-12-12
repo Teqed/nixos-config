@@ -8,9 +8,17 @@ in
 {
   addresses = addr;
 
-  zones = [ "shatteredsky.net" ];
+  zones = [
+    "shatteredsky.net"
+    "quilling.dev"
+  ];
 
-  workers = [ "shatteredsky.net" ];
+  workers = [
+    "shatteredsky.net"
+    "quilling.dev"
+    "timothy.quilling.dev"
+    "timothy.e.quilling.dev"
+  ];
 
   names = {
     "glaux.shatteredsky.net".address = addr.noctuae;
@@ -161,6 +169,86 @@ in
       type = "CNAME";
       target = "shattered-sky-net.pages.dev.";
       proxied = true;
+    }
+    {
+      name = "quilling.dev";
+      type = "CAA";
+      tag = "issue";
+      target = "letsencrypt.org";
+    }
+    {
+      name = "quilling.dev";
+      type = "CAA";
+      tag = "issuewild";
+      target = "letsencrypt.org";
+    }
+    {
+      name = "quilling.dev";
+      type = "CAA";
+      tag = "issue";
+      target = "sectigo.com";
+    }
+    {
+      name = "quilling.dev";
+      type = "CAA";
+      tag = "issuewild";
+      target = "sectigo.com";
+    }
+    {
+      name = "_8217f9954035bf831aa16dde5fe14300.quilling.dev";
+      type = "CNAME";
+      target = "_8137bab40c473840ddaffc3b3ad755a8.mhbtsbpdnt.acm-validations.aws.";
+    }
+    {
+      name = "aws.quilling.dev";
+      type = "CNAME";
+      target = "d7svkds1n06oa.cloudfront.net.";
+    }
+    {
+      name = "www.quilling.dev";
+      type = "CNAME";
+      proxied = true;
+      target = "quilling.dev.";
+    }
+    {
+      name = "quilling.dev";
+      type = "TXT";
+      target = "v=spf1 -all";
+    }
+    {
+      name = "quilling.dev";
+      type = "TXT";
+      target = "google-site-verification=9RVrewQas_hw3HA7ghaEMScE6F3H3BgibzamVFi49r0";
+    }
+    {
+      name = "_atproto.quilling.dev";
+      type = "TXT";
+      target = "did=did:plc:jrtgsidnmxaen4offglr5lsh";
+    }
+    {
+      name = "_atproto.ap.quilling.dev";
+      type = "TXT";
+      target = "did=did:plc:3onfqn53s24wfqpnqsp7wdiy";
+    }
+    {
+      name = "_atproto.tran.quilling.dev";
+      type = "TXT";
+      target = "did=did:web:tran.quilling.dev";
+    }
+    {
+      name = "_discord.quilling.dev";
+      type = "TXT";
+      target = "dh=4e2e1147c55fccb0561db4d31710368b523baf79";
+    }
+    {
+      name = "_dmarc.quilling.dev";
+      type = "TXT";
+      target = "v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s; rua=mailto:teqed@shatteredsky.net";
+    }
+    {
+      name = "*._domainkey.quilling.dev";
+      type = "TXT";
+      target = "v=DKIM1; p=";
     }
   ];
 }

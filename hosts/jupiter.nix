@@ -128,12 +128,14 @@ in
           "xn--oh8h.shatteredsky.net"
           "xn--8r9a.shatteredsky.net"
           "xn--1ug3905pz5b.shatteredsky.net"
+          "www.shatteredsky.net"
         ]
         (_: {
           proxied = true;
         })
       // {
         "ech.shatteredsky.net".address = addr.jupiter;
+        "*.tran.quilling.dev".address = addr.jupiter;
       };
   };
   teq.nixos.ingress = {
@@ -362,17 +364,9 @@ in
         "openpgpkey.shatteredsky.net".extraConfig = ''
           import dreamer_tls openpgpkey.shatteredsky.net
         '';
-        "quilling.dev" = {
-          serverAliases = [
-            "timothy.quilling.dev"
-            "timothy.e.quilling.dev"
-            "tim.quilling.dev"
-            "teq.quilling.dev"
-          ];
-          extraConfig = ''
-            import dreamer_tls quilling.dev
-          '';
-        };
+        "www.shatteredsky.net".extraConfig = ''
+          redir https://shatteredsky.net{uri} permanent
+        '';
         "test-labeler-43512.shatteredsky.net" = {
           serverAliases = [ "joined-labeler.shatteredsky.net" ];
           extraConfig = ''
