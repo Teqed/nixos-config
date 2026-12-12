@@ -48,7 +48,6 @@ in
         util-linux
         zlib
         zstd
-        libz
       ]
       ++ lib.optionals config.hardware.graphics.enable [
         pipewire

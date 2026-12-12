@@ -20,6 +20,9 @@ in
   "washing-machien.age".publicKeys = allUsers ++ [ systems.thoughtful ];
   "gh-agent.age".publicKeys = allUsers ++ allSystems;
   "tailscale-auth.age".publicKeys = allUsers ++ allSystems;
+  "tailscale-thoughtful.age".publicKeys = allUsers ++ [ systems.thoughtful ];
+  "tailscale-bubblegum.age".publicKeys = allUsers ++ [ systems.bubblegum ];
+  "tailscale-jupiter.age".publicKeys = allUsers ++ [ systems.jupiter ];
   "cloudflare-ro.age".publicKeys = allUsers;
   "cloudflare-dns.age".publicKeys = allUsers ++ [ systems.jupiter ];
   "tranquil-env.age".publicKeys = allUsers ++ [ systems.jupiter ];

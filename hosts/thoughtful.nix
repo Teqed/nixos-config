@@ -122,6 +122,10 @@
     };
     notify.server.enable = true;
     pia.enable = true;
+    tailscale = {
+      acceptRoutes = true;
+      exitNode = true;
+    };
   };
 
   age.secrets."washing-machien" = {

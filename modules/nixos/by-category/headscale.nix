@@ -22,7 +22,7 @@ in
     };
     users = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [ "teq" ];
+      default = [ ];
     };
     acmeEmail = lib.mkOption {
       type = lib.types.str;
@@ -56,15 +56,7 @@ in
     };
     policy = lib.mkOption {
       type = lib.types.attrs;
-      default = {
-        acls = [
-          {
-            action = "accept";
-            src = [ "*" ];
-            dst = [ "*:*" ];
-          }
-        ];
-      };
+      default = { };
     };
   };
 
@@ -99,10 +91,14 @@ in
           type = "sqlite";
           sqlite.write_ahead_log = true;
         };
-        node.ephemeral.inactivity_timeout = "30m";
+        node = {
+          expiry = "0";
+          ephemeral.inactivity_timeout = "30m";
+        };
         disable_check_updates = true;
         oidc = lib.mkIf (cfg.oidc.issuer != null) {
           inherit (cfg.oidc) issuer;
+          only_start_if_oidc_is_available = false;
           client_id = cfg.oidc.clientId;
           client_secret_path = cfg.oidc.clientSecretPath;
           allowed_users = cfg.oidc.allowedUsers;
@@ -125,10 +121,10 @@ in
 
     systemd.services.headscale = {
       after = cfg.oidc.after;
-      requires = cfg.oidc.after;
+      wants = cfg.oidc.after;
     };
 
-    systemd.services.headscale-users = {
+    systemd.services.headscale-users = lib.mkIf (cfg.users != [ ]) {
       after = [ "headscale.service" ];
       requires = [ "headscale.service" ];
       wantedBy = [ "multi-user.target" ];

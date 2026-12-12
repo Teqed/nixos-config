@@ -28,7 +28,7 @@ in
       type = lib.types.listOf lib.types.str;
       default = [
         "thoughtful"
-        "thoughtful.internal"
+        "thoughtful.ts.shatteredsky.net"
         "100.64.0.3"
       ];
       description = "Names the build server may be reached by; all get the pinned host key.";
