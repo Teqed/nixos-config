@@ -39,60 +39,43 @@ let
 
   forceFiles = lib.mapAttrs (_: file: file // { force = true; });
 
-  albedoPackage =
-    let
-      albedoPkgs = inputs.albedo.packages.${pkgs.stdenv.hostPlatform.system};
-      kernelDeps =
-        map
-          (
-            dep:
-            lib.replaceStrings [ "_" "." ] [ "-" "-" ] (
-              lib.toLower (lib.head (builtins.match "[[:space:]]*([A-Za-z0-9_.-]+).*" dep))
-            )
-          )
-          (builtins.fromTOML (builtins.readFile "${inputs.albedo}/python/pyproject.toml"))
-          .project.dependencies;
-      pyEnv = pkgs.python3.withPackages (
-        ps:
-        map (name: ps.${name}) (lib.unique kernelDeps)
-        ++ (with ps; [
-          numpy
-          pandas
-          polars
-          pyarrow
-          duckdb
-          scipy
-          scikit-learn
-          sympy
-          networkx
-          matplotlib
-          seaborn
-          requests
-          httpx
-          beautifulsoup4
-          lxml
-          pyyaml
-          openpyxl
-          tomli-w
-          xmltodict
-          jsonschema
-          python-dateutil
-          chardet
-          pillow
-          imageio
-          opencv4
-          pygame
-          rich
-          tqdm
-          attrs
-          psutil
-          tabulate
-          markdown-it-py
-        ])
-      );
-      daemon' = albedoPkgs.daemon.override { kernelPython = pyEnv; };
-    in
-    albedoPkgs.albedo.override { baseDaemon = daemon'; };
+  albedoPackage = inputs.albedo.packages.${pkgs.stdenv.hostPlatform.system}.albedo;
+  pythonTools = pkgs.python3.withPackages (
+    ps: with ps; [
+      numpy
+      pandas
+      polars
+      pyarrow
+      duckdb
+      scipy
+      scikit-learn
+      sympy
+      networkx
+      matplotlib
+      seaborn
+      requests
+      httpx
+      beautifulsoup4
+      lxml
+      pyyaml
+      openpyxl
+      tomli-w
+      xmltodict
+      jsonschema
+      python-dateutil
+      chardet
+      pillow
+      imageio
+      opencv4
+      pygame
+      rich
+      tqdm
+      attrs
+      psutil
+      tabulate
+      markdown-it-py
+    ]
+  );
 
   agentRun = pkgs.writeShellApplication {
     name = "agent-run";
@@ -390,7 +373,7 @@ in
       default =
         (with pkgs; [
           gh
-          python3
+          pythonTools
           ffmpeg-headless
           file
           tree

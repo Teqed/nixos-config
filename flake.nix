@@ -35,10 +35,7 @@ The starlight on the Western Seas.
     };
 
     llm-agents.url = "github:numtide/llm-agents.nix";
-    albedo = {
-      url = "git+https://tangled.org/okami.mom/albedo";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    albedo.url = "git+https://tangled.org/okami.mom/albedo";
     tg.url = "git+https://tangled.org/aly.codes/tg";
     mr-boxington = {
       url = "github:jdx/mr-boxington";
