@@ -7,7 +7,11 @@ let
   zone = import ./zones.nix;
   inherit (zone) zones;
 
-  owned = owner: lib.mapAttrs (_: name: name // { inherit owner; });
+  owned =
+    owner: names:
+    lib.mapAttrs (_: name: name // { inherit owner; }) (
+      lib.filterAttrs (_: name: name.publish or true) names
+    );
   sources =
     lib.mapAttrsToList (host: system: owned host system.config.teq.nixos.dns.names) nixosConfigurations
     ++ [ (owned "dns/zones.nix" zone.names) ];

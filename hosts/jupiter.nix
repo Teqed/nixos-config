@@ -9,6 +9,7 @@
 let
   currentStateVersion = "24.05";
   addr = config.teq.nixos.addresses;
+  tailnetAddress = "100.64.0.4";
   apiDid = {
     "@context" = [
       "https://www.w3.org/ns/did/v1"
@@ -136,6 +137,7 @@ in
       // {
         "ech.shatteredsky.net".address = addr.jupiter;
         "*.tran.quilling.dev".address = addr.jupiter;
+        "albedo.shatteredsky.net".publish = false;
       };
   };
   teq.nixos.ingress = {
@@ -151,6 +153,13 @@ in
   teq.nixos.headscale = {
     enable = true;
     domain = "hs.shatteredsky.net";
+    extraRecords = [
+      {
+        name = "albedo.shatteredsky.net";
+        type = "A";
+        value = tailnetAddress;
+      }
+    ];
     policy = {
       groups."group:admin" = [ "https://ratlogin.shatteredsky.net/did:plc:ziw4csqx45stumkyfubudmpl@" ];
       tagOwners = lib.genAttrs [ "tag:server" "tag:ingress" "tag:exit" ] (_: [ "group:admin" ]);
@@ -366,6 +375,13 @@ in
         '';
         "www.shatteredsky.net".extraConfig = ''
           redir https://shatteredsky.net{uri} permanent
+        '';
+        "albedo.shatteredsky.net".extraConfig = ''
+          @tailnet remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
+          handle @tailnet {
+            reverse_proxy thoughtful:4317
+          }
+          respond 403
         '';
         "test-labeler-43512.shatteredsky.net" = {
           serverAliases = [ "joined-labeler.shatteredsky.net" ];

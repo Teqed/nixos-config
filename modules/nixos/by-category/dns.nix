@@ -56,6 +56,11 @@ in
                 type = lib.types.bool;
                 default = false;
               };
+              publish = lib.mkOption {
+                type = lib.types.bool;
+                default = true;
+                description = "Publish this name in the managed zone.";
+              };
             };
           }
         );

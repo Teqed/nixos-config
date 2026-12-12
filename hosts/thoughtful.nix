@@ -122,6 +122,7 @@
     };
     notify.server.enable = true;
     pia.enable = true;
+    agent.harness.webPublicUrl = "https://albedo.shatteredsky.net";
     tailscale = {
       acceptRoutes = true;
       exitNode = true;

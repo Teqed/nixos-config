@@ -336,6 +336,12 @@ in
         defaultText = lib.literalExpression "config.teq.nixos.gui.enable";
         description = "Install the coding harnesses for `agent` on this host, with their launcher, credentials and shared source tree.";
       };
+      webPublicUrl = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        example = "https://albedo.example.net";
+        description = "HTTPS origin a proxy serves the albedo web gateway through.";
+      };
     };
     uid = lib.mkOption {
       type = lib.types.int;
@@ -549,6 +555,20 @@ in
               package = albedoPackage;
               web.enable = true;
             };
+            systemd.user.services.albedo-web.Service.ExecStart = lib.mkIf (cfg.harness.webPublicUrl != null) (
+              lib.mkForce (
+                lib.escapeShellArgs [
+                  (lib.getExe' albedoPackage "albedo-web")
+                  "--foreground"
+                  "--service"
+                  "--no-open"
+                  "--public-url"
+                  cfg.harness.webPublicUrl
+                  "--port"
+                  "4317"
+                ]
+              )
+            );
           };
         })
         {

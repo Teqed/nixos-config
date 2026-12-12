@@ -20,6 +20,18 @@ in
       type = lib.types.str;
       default = "ts.shatteredsky.net";
     };
+    extraRecords = lib.mkOption {
+      type = lib.types.listOf (lib.types.attrsOf lib.types.str);
+      default = [ ];
+      example = [
+        {
+          name = "app.example.net";
+          type = "A";
+          value = "100.64.0.4";
+        }
+      ];
+      description = "DNS records MagicDNS answers on every tailnet device.";
+    };
     users = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
@@ -76,6 +88,7 @@ in
         dns = {
           magic_dns = true;
           base_domain = cfg.baseDomain;
+          extra_records = cfg.extraRecords;
           nameservers.global = [
             "https://dns.nextdns.io/73e713"
             "2a07:a8c0::73:e713"

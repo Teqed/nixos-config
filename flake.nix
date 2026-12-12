@@ -298,6 +298,9 @@ The starlight on the Western Seas.
             dnscontrol
             inputs.agenix.packages.${system}.default
           ];
+          shellHook = ''
+            export AGENIX_RULES="$(git rev-parse --show-toplevel)/secrets/secrets.nix"
+          '';
         };
       });
 
