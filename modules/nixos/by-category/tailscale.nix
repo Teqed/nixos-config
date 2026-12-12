@@ -50,7 +50,7 @@ in
   options.teq.nixos.tailscale = {
     loginServer = lib.mkOption {
       type = lib.types.str;
-      default = "https://headscale.shatteredsky.net";
+      default = "https://hs.shatteredsky.net";
       description = "Headscale control server every host enrolls with.";
     };
     acceptRoutes = lib.mkOption {
