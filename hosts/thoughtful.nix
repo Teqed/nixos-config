@@ -22,8 +22,11 @@
   hardware.cpu.amd.updateMicrocode = true;
   boot = {
     loader = {
-      systemd-boot.enable = true;
-      systemd-boot.configurationLimit = 3;
+      systemd-boot = {
+        enable = true;
+        configurationLimit = 3;
+        bootCounting.enable = true;
+      };
       efi.canTouchEfiVariables = true;
     };
     initrd.availableKernelModules = [
@@ -38,6 +41,10 @@
     kernelModules = [ "kvm-amd" ];
     kernelParams = [
     ];
+    kernel.sysctl = {
+      "kernel.panic" = 10;
+      "kernel.panic_on_oops" = 1;
+    };
   };
 
   fileSystems."/mnt/nvme0n1" = {
@@ -149,6 +156,10 @@
       allowedTCPPorts = [ 6881 ];
       allowedUDPPorts = [ 6881 ];
     };
+  };
+  systemd.settings.Manager = {
+    RuntimeWatchdogSec = "30s";
+    RebootWatchdogSec = "10min";
   };
   systemd.services = {
     qbittorrent.vpnConfinement = {
