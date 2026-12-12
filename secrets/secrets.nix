@@ -13,6 +13,8 @@ let
   pq = {
     teq = key ../keys/teq/thoughtful-age-pq.pub;
     jupiter = key ../keys/hosts/jupiter-age-pq.pub;
+    thoughtful = key ../keys/hosts/thoughtful-age-pq.pub;
+    bubblegum = key ../keys/hosts/bubblegum-age-pq.pub;
   };
 
   allUsers = builtins.attrValues users;
@@ -25,9 +27,18 @@ in
   "washing-machien.age".publicKeys = allUsers ++ [ systems.thoughtful ];
   "gh-agent.age".publicKeys = allUsers ++ allSystems;
   "tailscale-auth.age".publicKeys = allUsers ++ allSystems;
-  "tailscale-thoughtful.age".publicKeys = allUsers ++ [ systems.thoughtful ];
-  "tailscale-bubblegum.age".publicKeys = allUsers ++ [ systems.bubblegum ];
-  "tailscale-jupiter.age".publicKeys = allUsers ++ [ systems.jupiter ];
+  "tailscale-thoughtful.age".publicKeys = [
+    pq.teq
+    pq.thoughtful
+  ];
+  "tailscale-bubblegum.age".publicKeys = [
+    pq.teq
+    pq.bubblegum
+  ];
+  "tailscale-jupiter.age".publicKeys = [
+    pq.teq
+    pq.jupiter
+  ];
   "cloudflare-ro.age".publicKeys = allUsers;
   "cloudflare-dns.age".publicKeys = allUsers ++ [ systems.jupiter ];
   "caddy-env.age".publicKeys = [
