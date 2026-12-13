@@ -262,6 +262,7 @@ in
       extraConfig = ''
         (dreamer_tls) {
           reverse_proxy https://dreamer {
+            header_up Host {args[0]}
             transport http {
               tls_server_name {args[0]}
             }
@@ -387,6 +388,7 @@ in
           serverAliases = [ "joined-labeler.shatteredsky.net" ];
           extraConfig = ''
             reverse_proxy https://dreamer {
+              header_up Host test-labeler-43512.shatteredsky.net
               header_up True-Client-IP {client_ip}
               transport http {
                 tls_server_name test-labeler-43512.shatteredsky.net
