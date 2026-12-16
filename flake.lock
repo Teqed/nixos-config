@@ -35,11 +35,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797321946,
-        "narHash": "sha256-4ahX1KdxQOIk7V+QFqUSqE2wu4DFqZgXeRTtxEYRwKw=",
+        "lastModified": 1797403009,
+        "narHash": "sha256-XigHVaPxLwIQ83DO5epNpLDGEb9fnSnEa9V4JHgaQms=",
         "ref": "refs/heads/main",
-        "rev": "4f7d963caa5b8297f1f9f0370b4ab43bbce6034c",
-        "revCount": 4604,
+        "rev": "f8970dde5e0f9d6a49c50720d4f98307da1190ce",
+        "revCount": 4643,
         "type": "git",
         "url": "https://tangled.org/okami.mom/albedo"
       },
@@ -443,11 +443,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797319809,
-        "narHash": "sha256-T/W6s4fheYYbXMl5tEBDze285vLfC+EenwV7xyW8bRU=",
+        "lastModified": 1797372053,
+        "narHash": "sha256-SnH10KmTFiuQ/Tih/PLlodIQgxmX3IPPQ4m3S61WWPA=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "e2161c597c8ffcb518c28dd47bbd16db28a7cc9c",
+        "rev": "14c7e02fed7854dc7b5deb2c146e0baa529cbc77",
         "type": "github"
       },
       "original": {
@@ -582,11 +582,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1797237067,
-        "narHash": "sha256-dmCAOMO3WN0O1I0+2/avADdnbEGOLUbAqL8GPfSUIRY=",
+        "lastModified": 1797396211,
+        "narHash": "sha256-lNOG8TfIO0c9B6ZVQEQxTRC6Hn43Vn8/2xvsC5Rs0+s=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "92ed3c3ffc6ce4331415c5167b7f84068b9a4d46",
+        "rev": "c7319fca6cbe97a575506ce4e57cabfb7f89c3ee",
         "type": "github"
       },
       "original": {
@@ -624,11 +624,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797285136,
-        "narHash": "sha256-5LTSNf42h6fmuDq0jQtjGfQXKWjEQMDf8tWXJPg0v4o=",
+        "lastModified": 1797397884,
+        "narHash": "sha256-HbuKzlKSjGZToQo7mjuBo+ScTt/acEIkKLUSfuwObe4=",
         "owner": "jdx",
         "repo": "mr-boxington",
-        "rev": "e5f0fff33ef3ba9cf8ddacf0b7a29589ea1b70c1",
+        "rev": "f5ee943b6bf3d3edb6dd8edf6640fe79f762f3f4",
         "type": "github"
       },
       "original": {
@@ -644,11 +644,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1797232957,
-        "narHash": "sha256-aVvBHSNFqc5Ggk5usLnYr8c6/yUx3BW1ckhZNSoGUcs=",
+        "lastModified": 1797341904,
+        "narHash": "sha256-9NCluawn4es9eFO+CIUGe+A9UY73L8hKDCsrIzR1sFk=",
         "owner": "xddxdd",
         "repo": "nix-cachyos-kernel",
-        "rev": "bd6bee82c917133a4992ed83e11306806a46a274",
+        "rev": "ef252b803892b710437c177723b7d55e134e83f6",
         "type": "github"
       },
       "original": {
@@ -794,11 +794,11 @@
     "nixpkgs-master": {
       "flake": false,
       "locked": {
-        "lastModified": 1797320547,
-        "narHash": "sha256-+kC8BCsB8q9xNohv+TnBilpoRaemjSsEv/d0XnXNjVw=",
+        "lastModified": 1797408273,
+        "narHash": "sha256-jZKiKvdbLEBlv4r9ylOCGJPNpRfc0jwUpgK/nu9MFsU=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "239d445641e61408372b6cbd4c0db064abd4793b",
+        "rev": "f0df55943214461da2f625deef47871c488578d7",
         "type": "github"
       },
       "original": {
@@ -842,11 +842,11 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1797167217,
-        "narHash": "sha256-SLqFLjIXIVGZqYQIufJX9RZ37xT6YQOW2HhmAkyE2RE=",
+        "lastModified": 1797314405,
+        "narHash": "sha256-2VVwU8LVi3pCaTKz7EF8w75z/H5ATOS0bn8xeiRgv70=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "3584e7fe41e00d8de92772dde2fd18ea69eb3696",
+        "rev": "082643466abda56ec087bdb1279e1e1777d9c5ca",
         "type": "github"
       },
       "original": {
@@ -858,11 +858,11 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1796840808,
-        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
+        "lastModified": 1797189117,
+        "narHash": "sha256-vrZ57D6py3H5lm1PIVOoIsn2MKetRMkXCz/YKuyb19A=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "rev": "39b5f66b5e5b20ccd09f8bb68dfb44126068fe94",
         "type": "github"
       },
       "original": {
@@ -1189,11 +1189,11 @@
         "timeless-fonts-src": "timeless-fonts-src"
       },
       "locked": {
-        "lastModified": 1797306084,
-        "narHash": "sha256-hjifzRbH6GRoxj9M/cHTOlIhXISYve6ABjFggaLSsgU=",
+        "lastModified": 1797407885,
+        "narHash": "sha256-DjRjdtns6W6dtA1z5r+AGXc7ecmllNkZlnE/+tn0jHs=",
         "ref": "refs/heads/master",
-        "rev": "1f20c116cf1c4541c3ed41cd1623beae876606b3",
-        "revCount": 7291,
+        "rev": "a6b9d36a5d949a8ab56438977ac46084d4655ec6",
+        "revCount": 7317,
         "type": "git",
         "url": "https://tangled.org/@tangled.org/core"
       },
@@ -1230,11 +1230,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1797207393,
-        "narHash": "sha256-9EGUGVpaH77X4rMUJFuz4J6YZZ9JANi1lTLDsBSgAmc=",
+        "lastModified": 1797370613,
+        "narHash": "sha256-ctqJ8eSSoALxfUWQr1miGPkErJl9CRKdwoUPbWX9nkk=",
         "ref": "refs/heads/master",
-        "rev": "5d3bc42dd4c0cdeafa6c6004bf3b11ac99c6c751",
-        "revCount": 267,
+        "rev": "e488f8a75f264b33b65595e286b171a207846dbf",
+        "revCount": 272,
         "type": "git",
         "url": "https://tangled.org/aly.codes/tg"
       },
