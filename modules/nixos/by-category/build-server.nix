@@ -29,7 +29,7 @@ in
         "thoughtful"
         "bubblegum"
       ];
-      description = "nixosConfigurations to build. Excluded: eris (USB installer), sedna (incomplete fileSystems), jupiter (aarch64).";
+      description = "nixosConfigurations to build.";
     };
 
     dates = lib.mkOption {
@@ -49,7 +49,7 @@ in
         "tangled"
         "origin"
       ];
-      description = "Remotes to push the lockfile commit to. First is required (autoUpgrade pulls from it), rest are best-effort mirrors.";
+      description = "Remotes to push the lockfile commit to.";
     };
 
     sshIdentity = lib.mkOption {

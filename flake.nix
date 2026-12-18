@@ -197,16 +197,6 @@ The starlight on the Western Seas.
           ];
         };
 
-        sedna = nixpkgs.lib.nixosSystem {
-          specialArgs = inheritSpecialArgs;
-          modules = [
-            ./hosts/sedna.nix
-            self.nixosModules.default
-            home-manager.nixosModules.home-manager
-            nix-flatpak.nixosModules.nix-flatpak
-            self.homeManagerConfig
-          ];
-        };
         thoughtful = nixpkgs.lib.nixosSystem {
           specialArgs = inheritSpecialArgs;
           system = "x86_64-linux";
