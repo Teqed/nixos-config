@@ -162,9 +162,12 @@
     RebootWatchdogSec = "10min";
   };
   systemd.services = {
-    qbittorrent.vpnConfinement = {
-      enable = true;
-      vpnNamespace = "wg";
+    qbittorrent = {
+      vpnConfinement = {
+        enable = true;
+        vpnNamespace = "wg";
+      };
+      after = [ "nscd.service" ];
     };
     spindle.preStart = ''
       if [ ! -s ${config.services.tangled.spindle.keyPath} ]; then

@@ -74,18 +74,124 @@ in
     (modulesPath + "/profiles/qemu-guest.nix")
   ];
 
-  teq.nixos.agent = {
-    manageUnits = map (name: "container@foundryvtt-${name}.service") agentFoundries;
+  teq.nixos = {
+    agent = {
+      manageUnits = map (name: "container@foundryvtt-${name}.service") agentFoundries;
+    };
+    tranquil = {
+      enable = true;
+      hostname = "tran.quilling.dev";
+      handleDomains = [ "shatteredsky.net" ];
+      mail.fromAddress = "pds@shatteredsky.net";
+    };
+    dns = {
+      siteAddress = addr.jupiter;
+      names =
+        lib.genAttrs
+          [
+            "files.shatteredsky.net"
+            "about.shatteredsky.net"
+            "openpgpkey.shatteredsky.net"
+            "ntfy.shatteredsky.net"
+            "spindle.shatteredsky.net"
+            "plc-live.shatteredsky.net"
+            "test-labeler-43512.shatteredsky.net"
+            "joined-labeler.shatteredsky.net"
+            "xn--oh8hv2c.shatteredsky.net"
+            "xn--oh8h.shatteredsky.net"
+            "xn--8r9a.shatteredsky.net"
+            "xn--1ug3905pz5b.shatteredsky.net"
+            "www.shatteredsky.net"
+          ]
+          (_: {
+            proxied = true;
+          })
+        // {
+          "ech.shatteredsky.net".address = addr.jupiter;
+          "*.tran.quilling.dev".address = addr.jupiter;
+          "albedo.shatteredsky.net".publish = false;
+        };
+    };
+    ingress = {
+      enable = true;
+      environmentFile = config.age.secrets.caddy-env.path;
+      echPublicName = "ech.shatteredsky.net";
+    };
+    headscale = {
+      enable = true;
+      domain = "hs.shatteredsky.net";
+      extraRecords = [
+        {
+          name = "albedo.shatteredsky.net";
+          type = "A";
+          value = tailnetAddress;
+        }
+      ];
+      policy = {
+        groups."group:admin" = [ "https://ratlogin.shatteredsky.net/did:plc:ziw4csqx45stumkyfubudmpl@" ];
+        tagOwners = lib.genAttrs [ "tag:server" "tag:ingress" "tag:exit" ] (_: [ "group:admin" ]);
+        autoApprovers.exitNode = [
+          "tag:exit"
+          "group:admin"
+        ];
+        grants = [
+          {
+            src = [ "group:admin" ];
+            dst = [
+              "*"
+              "autogroup:internet"
+            ];
+            ip = [ "*" ];
+          }
+          {
+            src = [ "autogroup:tagged" ];
+            dst = [
+              "autogroup:tagged"
+              "group:admin"
+            ];
+            ip = [ "*" ];
+          }
+        ];
+        tests = [
+          {
+            src = "group:admin";
+            accept = [
+              "tag:server:22"
+              "group:admin:22"
+            ];
+          }
+          {
+            src = "tag:ingress";
+            accept = [
+              "tag:server:443"
+              "group:admin:5000"
+            ];
+          }
+          {
+            src = "tag:server";
+            accept = [ "group:admin:22" ];
+          }
+        ];
+      };
+      oidc = {
+        issuer = "https://ratlogin.shatteredsky.net";
+        clientSecretPath = config.age.secrets.ratlogin-headscale.path;
+        allowedGroups = [ "did:plc:ziw4csqx45stumkyfubudmpl" ];
+        after = [ "ratlogin.service" ];
+      };
+    };
   };
-  teq.nixos.tranquil = {
-    enable = true;
-    hostname = "tran.quilling.dev";
-    handleDomains = [ "shatteredsky.net" ];
-    mail.fromAddress = "pds@shatteredsky.net";
-  };
-  age.secrets.jupiter-builder = {
-    file = ../secrets/jupiter-builder.age;
-    mode = "0400";
+  age.secrets = {
+    jupiter-builder = {
+      file = ../secrets/jupiter-builder.age;
+      mode = "0400";
+    };
+    caddy-env.file = ../secrets/caddy-env.age;
+    ratlogin-headscale = {
+      file = ../secrets/ratlogin-headscale.age;
+      group = "headscale";
+      mode = "0440";
+    };
   };
   nix = {
     distributedBuilds = true;
@@ -110,108 +216,6 @@ in
   programs.ssh.knownHosts.thoughtful = {
     hostNames = [ "thoughtful" ];
     publicKey = lib.fileContents ../keys/hosts/thoughtful-ed25519.pub;
-  };
-  age.secrets.caddy-env.file = ../secrets/caddy-env.age;
-  teq.nixos.dns = {
-    siteAddress = addr.jupiter;
-    names =
-      lib.genAttrs
-        [
-          "files.shatteredsky.net"
-          "about.shatteredsky.net"
-          "openpgpkey.shatteredsky.net"
-          "ntfy.shatteredsky.net"
-          "spindle.shatteredsky.net"
-          "plc-live.shatteredsky.net"
-          "test-labeler-43512.shatteredsky.net"
-          "joined-labeler.shatteredsky.net"
-          "xn--oh8hv2c.shatteredsky.net"
-          "xn--oh8h.shatteredsky.net"
-          "xn--8r9a.shatteredsky.net"
-          "xn--1ug3905pz5b.shatteredsky.net"
-          "www.shatteredsky.net"
-        ]
-        (_: {
-          proxied = true;
-        })
-      // {
-        "ech.shatteredsky.net".address = addr.jupiter;
-        "*.tran.quilling.dev".address = addr.jupiter;
-        "albedo.shatteredsky.net".publish = false;
-      };
-  };
-  teq.nixos.ingress = {
-    enable = true;
-    environmentFile = config.age.secrets.caddy-env.path;
-    echPublicName = "ech.shatteredsky.net";
-  };
-  age.secrets.ratlogin-headscale = {
-    file = ../secrets/ratlogin-headscale.age;
-    group = "headscale";
-    mode = "0440";
-  };
-  teq.nixos.headscale = {
-    enable = true;
-    domain = "hs.shatteredsky.net";
-    extraRecords = [
-      {
-        name = "albedo.shatteredsky.net";
-        type = "A";
-        value = tailnetAddress;
-      }
-    ];
-    policy = {
-      groups."group:admin" = [ "https://ratlogin.shatteredsky.net/did:plc:ziw4csqx45stumkyfubudmpl@" ];
-      tagOwners = lib.genAttrs [ "tag:server" "tag:ingress" "tag:exit" ] (_: [ "group:admin" ]);
-      autoApprovers.exitNode = [
-        "tag:exit"
-        "group:admin"
-      ];
-      grants = [
-        {
-          src = [ "group:admin" ];
-          dst = [
-            "*"
-            "autogroup:internet"
-          ];
-          ip = [ "*" ];
-        }
-        {
-          src = [ "autogroup:tagged" ];
-          dst = [
-            "autogroup:tagged"
-            "group:admin"
-          ];
-          ip = [ "*" ];
-        }
-      ];
-      tests = [
-        {
-          src = "group:admin";
-          accept = [
-            "tag:server:22"
-            "group:admin:22"
-          ];
-        }
-        {
-          src = "tag:ingress";
-          accept = [
-            "tag:server:443"
-            "group:admin:5000"
-          ];
-        }
-        {
-          src = "tag:server";
-          accept = [ "group:admin:22" ];
-        }
-      ];
-    };
-    oidc = {
-      issuer = "https://ratlogin.shatteredsky.net";
-      clientSecretPath = config.age.secrets.ratlogin-headscale.path;
-      allowedGroups = [ "did:plc:ziw4csqx45stumkyfubudmpl" ];
-      after = [ "ratlogin.service" ];
-    };
   };
   services = {
     smartd.enable = false;
@@ -454,14 +458,16 @@ in
     };
     wiki-js = {
       enable = true;
-      settings.bindIP = "127.0.0.1";
-      settings.port = 3100;
-      settings.offline = true;
-      settings.db = {
-        db = "wiki-js";
-        host = "/run/postgresql";
-        type = "postgres";
-        user = "wiki-js";
+      settings = {
+        bindIP = "127.0.0.1";
+        port = 3100;
+        offline = true;
+        db = {
+          db = "wiki-js";
+          host = "/run/postgresql";
+          type = "postgres";
+          user = "wiki-js";
+        };
       };
     };
     openssh = {

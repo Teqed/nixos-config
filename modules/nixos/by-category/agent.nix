@@ -523,23 +523,24 @@ in
         (lib.optionalAttrs (options ? home-manager) {
           home-manager.users.agent = {
             imports = [ inputs.albedo.homeModules.default ];
-            home.stateVersion = "26.05";
-            home.preferXdgDirectories = true;
+            home = {
+              stateVersion = "26.05";
+              preferXdgDirectories = true;
+              sessionVariables = removeAttrs agentEnv [ "PATH" ];
+              file = forceFiles (
+                {
+                  ".gitconfig".text = "[safe]\n\tdirectory = *\n";
+                }
+                // lib.concatMapAttrs (name: source: {
+                  ".claude/skills/${name}".source = source;
+                  ".agents/skills/${name}".source = source;
+                }) agentSkills
+              );
+            };
             teq.home-manager = {
               cli = true;
               shell = true;
             };
-            systemd.user.sessionVariables = agentEnv;
-            home.sessionVariables = removeAttrs agentEnv [ "PATH" ];
-            home.file = forceFiles (
-              {
-                ".gitconfig".text = "[safe]\n\tdirectory = *\n";
-              }
-              // lib.concatMapAttrs (name: source: {
-                ".claude/skills/${name}".source = source;
-                ".agents/skills/${name}".source = source;
-              }) agentSkills
-            );
             xdg.configFile = forceFiles {
               "jj/config.toml".text = "[user]\nname = \"teq\"\nemail = \"teqed@shatteredsky.net\"\n";
               "mbx/config.toml".text = "[target]\nviews = false\n";
@@ -555,20 +556,27 @@ in
               package = albedoPackage;
               web.enable = true;
             };
-            systemd.user.services.albedo-web.Service.ExecStart = lib.mkIf (cfg.harness.webPublicUrl != null) (
-              lib.mkForce (
-                lib.escapeShellArgs [
-                  (lib.getExe' albedoPackage "albedo-web")
-                  "--foreground"
-                  "--service"
-                  "--no-open"
-                  "--public-url"
-                  cfg.harness.webPublicUrl
-                  "--port"
-                  "4317"
-                ]
-              )
-            );
+            systemd.user = {
+              sessionVariables = agentEnv;
+              services.albedo-web.Service = {
+                ExecStartPre = lib.mkIf config.services.tailscale.enable "-${lib.getExe config.services.tailscale.package} wait --timeout=2min";
+                TimeoutStartSec = "3min";
+                ExecStart = lib.mkIf (cfg.harness.webPublicUrl != null) (
+                  lib.mkForce (
+                    lib.escapeShellArgs [
+                      (lib.getExe' albedoPackage "albedo-web")
+                      "--foreground"
+                      "--service"
+                      "--no-open"
+                      "--public-url"
+                      cfg.harness.webPublicUrl
+                      "--port"
+                      "4317"
+                    ]
+                  )
+                );
+              };
+            };
           };
         })
         {
