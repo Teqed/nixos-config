@@ -239,6 +239,7 @@
             };
           });
       input = builtins.path { path = ./assets/washing-machien-avatar.jpg; };
+      environment.BACKGROUND = "ffffffff";
       environmentFile = config.age.secrets."washing-machien".path;
     };
     tangled.spindle = {
