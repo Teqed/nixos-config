@@ -8,7 +8,9 @@ let
   userinfo.users = [ "teq" ];
   userinfo.service_users = [ "media" ];
   inherit (lib) mkDefault mkForce;
-  teqAuthorizedKeys = map lib.fileContents (lib.filesystem.listFilesRecursive ../../keys/teq);
+  teqAuthorizedKeys = lib.filter (lib.hasPrefix "ssh-") (
+    map lib.fileContents (lib.filesystem.listFilesRecursive ../../keys/teq)
+  );
 in
 {
   options = {

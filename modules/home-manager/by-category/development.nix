@@ -8,6 +8,13 @@
 let
   agentEnabled = osConfig != null && (osConfig.teq.nixos.agent.enable or false);
   desktop = osConfig != null && (osConfig.teq.nixos.gui.enable or false);
+  allowedSigners = pkgs.writeText "allowed-signers" (
+    lib.concatMapStrings (key: "* namespaces=\"git\" ${key}\n") (
+      lib.filter (lib.hasPrefix "ssh-") (
+        map lib.fileContents (lib.filesystem.listFilesRecursive ../../../keys/teq)
+      )
+    )
+  );
 in
 {
   config = lib.mkMerge [
@@ -67,6 +74,7 @@ in
             init = {
               defaultBranch = lib.mkDefault "main";
             };
+            gpg.ssh.allowedSignersFile = lib.mkDefault "${allowedSigners}";
             url = {
               "https://github.com/" = {
                 insteadOf = lib.mkDefault [
