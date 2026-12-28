@@ -2,6 +2,7 @@
   pkgs,
   lib,
   config,
+  inputs,
   osConfig ? null,
   ...
 }:
@@ -32,6 +33,7 @@ in
         tokei
         scc
         ast-grep
+        inputs.tg.packages.${pkgs.stdenv.hostPlatform.system}.tg
       ];
       xdg.configFile."git/ignore".force = true;
       programs = {
