@@ -35,11 +35,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1798530921,
-        "narHash": "sha256-ROmMeqVWWkUMaxTDIxiF19M4ygi8NCWPNW3GVAT1NOY=",
+        "lastModified": 1798532727,
+        "narHash": "sha256-x/AIae+PWQmdjuVWUugP4NZl3jKr/1AXAp71n0lqAcw=",
         "ref": "refs/heads/main",
-        "rev": "22a1dce4c9b1c24596334f819b3232789e4f1506",
-        "revCount": 5275,
+        "rev": "604262d3bd62ccc33cc01c9083b6a07c65af0ab8",
+        "revCount": 5276,
         "type": "git",
         "url": "https://tangled.org/okami.mom/albedo"
       },
@@ -808,11 +808,11 @@
     "nixpkgs-master": {
       "flake": false,
       "locked": {
-        "lastModified": 1798531263,
-        "narHash": "sha256-bncJM3u2Vq0OgaGPOVY9cuELb7bayLk8PBnnhGfDqn4=",
+        "lastModified": 1798533150,
+        "narHash": "sha256-Y29FqLzPTd70jlqh3/boMV4XsXzDMtsU2gfu/TBbQ9g=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "de89754303fda6afb90678e9bd93cb9053b118e1",
+        "rev": "714c8468bac9c9e97fc4c22066d64d9c598d031c",
         "type": "github"
       },
       "original": {
