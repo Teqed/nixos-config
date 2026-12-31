@@ -458,6 +458,7 @@ in
     };
     wiki-js = {
       enable = true;
+      package = pkgs.wiki-js;
       settings = {
         bindIP = "127.0.0.1";
         port = 3100;
