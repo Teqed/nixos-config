@@ -16,7 +16,6 @@ in
       plex-desktop
       handbrake
       obsidian
-      parsec-bin
       wl-clipboard
       wl-clipboard-x11
       kdePackages.wayland-protocols
