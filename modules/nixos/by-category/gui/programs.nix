@@ -10,6 +10,18 @@ let
 in
 {
   config = lib.mkIf config.teq.nixos.gui.enable {
+    teq.nixos.workarounds.skia-aseprite = {
+      reason = "skcms calls __builtin_ia32_vcvtph2ps256, removed in clang 22";
+      fix =
+        upstream:
+        upstream.overrideAttrs (old: {
+          postPatch = (old.postPatch or "") + ''
+            substituteInPlace modules/skcms/src/Transform_inl.h --replace-fail \
+              'return __builtin_ia32_vcvtph2ps256((I16)half);' \
+              'return __builtin_convertvector((_Float16 __attribute__((vector_size(16))))half, F);'
+          '';
+        });
+    };
     programs = {
       appimage = {
         enable = lib.mkDefault true;
